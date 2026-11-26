@@ -25,7 +25,7 @@ Pick the feature by **workstream**, the thing the user would track as a ticket o
 1. `list_projects`. If the repo's project is missing, `create_project` with `name` (repo slug), `displayName` and a one-line `description`.
 2. `list_features` for that project (default `active`). Reuse the feature that matches the current work by name and description. Matching hints: the branch name (`feat/login-flow` → `login-flow`), the ticket, the task the user gave you.
 3. No match: `create_feature` with a short slug-like name and a one-line description, or pass the new name in `send_notification` (it creates the feature on first use). Prefer `create_feature` when a description helps the user recognise the thread.
-4. **In T3 Code** (`$T3CODE_THREAD_ID` is set): read the environment id once with `cat ~/.t3/userdata/environment-id`, and pass `t3: { environmentId, threadId: $T3CODE_THREAD_ID }` in every `send_notification`. The server keeps one feature per T3 thread: the `feature` you pass only names it on the first send, later sends land in the same feature whatever name you pass. Each message gets an **Open in T3** button, so the user can jump to your thread from the phone and reply there.
+4. **In T3 Code** (`$T3CODE_THREAD_ID` is set): nothing to do. The MCP client sends your thread id as a header, and the server files every notification in your T3 thread's own conversation, named after the thread, with an **Open in T3** button the user taps to reply in your thread. `feature` is ignored there. Only if a notification's result shows a feature that is not your thread, pass `t3: { environmentId: <cat ~/.t3/userdata/environment-id>, threadId: $T3CODE_THREAD_ID }`.
 5. Keep that feature for the whole workstream, across sessions and turns.
 
 If you cannot tell which feature fits and a wrong guess would scatter messages, ask the user in the session; do not invent a near-duplicate of an existing feature.
@@ -126,7 +126,6 @@ When you are blocked and have asked a question in the session, also send:
   "body": "Redis or in-memory LRU for the search cache? Blocked until you pick.",
   "priority": 4,
   "tags": ["ask"],
-  "t3": { "environmentId": "<~/.t3/userdata/environment-id>", "threadId": "<$T3CODE_THREAD_ID>" },
   "ask": { "question": "Which cache?" }
 }
 ```

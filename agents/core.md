@@ -107,7 +107,7 @@ Pick the feature by **workstream, not by message**: one feature per thing I woul
 
 1. **First send in a session:** `list_projects`. If the repo's project is missing, `create_project` (`name` = repo slug, `displayName`, one-line `description`).
 2. **Choose the feature:** `list_features` for that project (default: `active`). Reuse the one that matches the current work (match on name and description). If none fits, pass a new short `feature` name in `send_notification` (it is created on first use), or `create_feature` first when a description helps me.
-3. **In T3 Code, pass your thread:** when `$T3CODE_THREAD_ID` is set, add `t3: { environmentId: <contents of ~/.t3/userdata/environment-id>, threadId: $T3CODE_THREAD_ID }` to every `send_notification`. The server keeps one feature per T3 thread (your `feature` name only names it the first time) and adds an **Open in T3** button, so I can jump to your thread and reply there.
+3. **In T3 Code, your thread is automatic:** the MCP client sends `$T3CODE_THREAD_ID` as a header, so every notification lands in your T3 thread's own conversation (named after the thread) with an **Open in T3** button, whatever `feature` you pass. Pass `t3: { environmentId: <contents of ~/.t3/userdata/environment-id>, threadId: $T3CODE_THREAD_ID }` only if a notification lands outside your thread.
 4. **Keep it:** use the same feature for the whole workstream, across sessions.
 5. **Close it:** when the work is merged or shipped, `update_feature_status` → `done` (after the final "done" notification).
 
