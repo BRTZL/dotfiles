@@ -107,8 +107,9 @@ Pick the feature by **workstream, not by message**: one feature per thing I woul
 
 1. **First send in a session:** `list_projects`. If the repo's project is missing, `create_project` (`name` = repo slug, `displayName`, one-line `description`).
 2. **Choose the feature:** `list_features` for that project (default: `active`). Reuse the one that matches the current work (match on name and description). If none fits, pass a new short `feature` name in `send_notification` (it is created on first use), or `create_feature` first when a description helps me.
-3. **Keep it:** use the same feature for the whole workstream, across sessions.
-4. **Close it:** when the work is merged or shipped, `update_feature_status` → `done` (after the final "done" notification).
+3. **In T3 Code, pass your thread:** when `$T3CODE_THREAD_ID` is set, add `t3: { environmentId: <contents of ~/.t3/userdata/environment-id>, threadId: $T3CODE_THREAD_ID }` to every `send_notification`. The server keeps one feature per T3 thread (your `feature` name only names it the first time) and adds an **Open in T3** button, so I can jump to your thread and reply there.
+4. **Keep it:** use the same feature for the whole workstream, across sessions.
+5. **Close it:** when the work is merged or shipped, `update_feature_status` → `done` (after the final "done" notification).
 
 ### When: only these
 
@@ -118,7 +119,7 @@ Only the top-level agent I am talking to sends; subagents and delegated tasks re
 |---|---|
 | Milestone done: a plan step, verified subagent result, passing component, closing commit or review result (tasks over ~10 min only) | `priority: 2`, `tags: ["milestone"]`, title like `Step 3/5: API wired` |
 | Task I asked for is done and verified | `priority: 3`, `tags: ["done"]` |
-| Blocked on my decision (an `AskUserQuestion` is open) | `priority: 4`, `tags: ["ask"]`, `ask: { question, quickReplies: [the 2-3 options], allowText: true }` |
+| Blocked on my decision (an `AskUserQuestion` is open) | `priority: 4`, `tags: ["ask"]`, `ask: { question }` (the notification has no reply buttons; I answer in T3) |
 | Failure you cannot fix yourself | `priority: 4`, `tags: ["fail"]` (`priority: 5` only if prod or data is at risk) |
 | Build, deploy or CI run that took 5+ min has ended | `priority: 3` ok / `4` failed, `tags: ["build"]`; project-level (no feature) unless it belongs to one workstream |
 
@@ -130,9 +131,10 @@ No limit per turn: send whenever a status update matters to me (a milestone land
 
 - `title`: the outcome only (project and feature already show), 32 characters max.
 - `body`: one line, 90 characters max, result first, my next step last.
-- `url`: the PR, CI run or T3 thread link. It shows as an Open button; tapping the notification opens the thread in the app.
-- Never put secrets in any field.
-- My replies to an `ask` are recorded on my phone, not returned to you; I answer you here.
+- `url`: the PR, CI run or deployed page. It shows as an Open button; tapping the notification opens the thread in the app. The T3 thread link comes from `t3`, not `url`.
+- **Attach proof** with `create_upload` (run its curl, then pass `attachmentId`): a screenshot or screen recording for a visible change, the test report or failing log for a failure, the PDF or image you produced. One file per notification, 95 MB max. Proof beats a sentence.
+- Never put secrets in any field, attachments included.
+- I answer questions in T3 (the Open in T3 button), never in the notification.
 
 ```json
 { "project": "notifier", "feature": "mvp", "title": "MCP sign-in fixed",

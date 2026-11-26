@@ -7,7 +7,7 @@ description: Send the user phone notifications through the Pocket Notifier MCP s
 
 The user steps away from the screen while you work and follows along on their phone. Pocket Notifier is how they know what happened without coming back to read the thread. They want to hear from you **along the way**: each finished milestone, not only the end.
 
-Server: `https://notifier.bartuozel.com/api/mcp` (MCP, OAuth). Tools: `list_projects`, `create_project`, `list_features`, `create_feature`, `update_feature_status`, `send_notification`.
+Server: `https://notifier.bartuozel.com/api/mcp` (MCP, OAuth). Tools: `list_projects`, `create_project`, `update_project`, `list_features`, `create_feature`, `update_feature_status`, `create_upload`, `send_notification`.
 
 ## The model
 
@@ -25,7 +25,8 @@ Pick the feature by **workstream**, the thing the user would track as a ticket o
 1. `list_projects`. If the repo's project is missing, `create_project` with `name` (repo slug), `displayName` and a one-line `description`.
 2. `list_features` for that project (default `active`). Reuse the feature that matches the current work by name and description. Matching hints: the branch name (`feat/login-flow` → `login-flow`), the ticket, the task the user gave you.
 3. No match: `create_feature` with a short slug-like name and a one-line description, or pass the new name in `send_notification` (it creates the feature on first use). Prefer `create_feature` when a description helps the user recognise the thread.
-4. Keep that feature for the whole workstream, across sessions and turns.
+4. **In T3 Code** (`$T3CODE_THREAD_ID` is set): read the environment id once with `cat ~/.t3/userdata/environment-id`, and pass `t3: { environmentId, threadId: $T3CODE_THREAD_ID }` in every `send_notification`. The server keeps one feature per T3 thread: the `feature` you pass only names it on the first send, later sends land in the same feature whatever name you pass. Each message gets an **Open in T3** button, so the user can jump to your thread from the phone and reply there.
+5. Keep that feature for the whole workstream, across sessions and turns.
 
 If you cannot tell which feature fits and a wrong guess would scatter messages, ask the user in the session; do not invent a near-duplicate of an existing feature.
 
@@ -91,17 +92,29 @@ Attach the place the user would open to check your claim. Tapping the notificati
 | Deploy live | The live URL | The deploy run |
 | Milestone with a commit | The commit or branch compare on GitHub | — |
 | Task done with something to try | The preview or local URL only if the phone can reach it | The PR |
-| Blocked / ask | The agent thread (T3 Code link) when known | A doc or diff the decision depends on |
+| Blocked / ask | — (the Open in T3 button comes from `t3`) | A doc or diff the decision depends on |
 | Failure | The failing run or issue | — |
 
 Rules:
 
 - URLs must be `https://` and reachable from the phone. Never `localhost`, LAN IPs or file paths.
-- Put the T3 Code thread link in `url` when you have it and nothing better fits, so the user can jump back to you.
+- Do not put the T3 thread link in `url`: pass `t3` and the app adds the Open in T3 button.
 - `actions` labels are short verbs or nouns: `Open PR`, `CI logs`, `Live site`.
-- No images or files: the MCP sends links only. Link to a screenshot that is already hosted (for example one attached to the PR) instead.
 
-## Asking from the phone
+### Attach proof
+
+A file shows the user what happened faster than a sentence. Attach one when you have it:
+
+| Notification | Attach |
+| --- | --- |
+| Visible change (UI, page, notification) | A screenshot, or a short screen recording for an interaction |
+| Failure | The failing log or test report (`.txt`, `.log`, `.html`) |
+| Something you produced | The PDF, image, APK or export itself |
+| Review or report done | The report file |
+
+How: `create_upload` with `project`, `fileName`, `contentType` and the exact `size` in bytes; run the `curl` it returns with the file's real path; then `send_notification` with its `attachmentId`. One file per notification, 95 MB max; the link works once for an hour. Images show inside the notification itself. Never attach files that contain secrets (`.env`, keys, tokens, cookies) or personal data the user did not ask for.
+
+## When you are blocked
 
 When you are blocked and have asked a question in the session, also send:
 
@@ -113,16 +126,12 @@ When you are blocked and have asked a question in the session, also send:
   "body": "Redis or in-memory LRU for the search cache? Blocked until you pick.",
   "priority": 4,
   "tags": ["ask"],
-  "ask": {
-    "question": "Which cache?",
-    "quickReplies": ["Redis (Recommended)", "LRU"],
-    "allowText": true
-  }
+  "t3": { "environmentId": "<~/.t3/userdata/environment-id>", "threadId": "<$T3CODE_THREAD_ID>" },
+  "ask": { "question": "Which cache?" }
 }
 ```
 
-- `quickReplies`: the same 2-3 options as the session question, recommendation first. Each at most 40 characters.
-- Replies are stored on the phone and **not returned to you**. The user answers in the session; wait for them there.
+- The question is added to the body. The notification has no reply buttons: the user taps **Open in T3** and answers in your thread. Wait for the answer there.
 
 ## Closing the workstream
 
