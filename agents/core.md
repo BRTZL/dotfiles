@@ -88,56 +88,18 @@ Show it when a picture is faster to grasp than a paragraph. Skip the visual when
   - A body reference like `![alt](./before.png)` is rewritten to the uploaded URL; unreferenced files are appended.
   - Needs write access to the target repository. For a fork PR without upstream write access: attach to an issue on my fork (`gh issue create -R <me>/<fork> --attach ...`), read the URLs from the issue body, embed them in the upstream PR body, then close the issue.
 
-## Notifications (Pocket Notifier)
+## Notifications (ntfy)
 
-Phone notifications go through the **pocket-notifier** MCP server (`https://notifier.bartuozel.com/api/mcp`). Load the `pocket-notifier` skill at the start of any working session where its tools are available: it has the full rules, milestone examples and what to attach. Fall back to `agent-notify` (ntfy, see its `--help`) only when the pocket-notifier tools are missing, need authentication, or fail twice.
+Phone notifications go through `agent-notify` (ntfy; usage in `agent-notify --help`). Send one **only** when:
 
-### The model
-
-| Level | What it is | On my phone |
-|---|---|---|
-| **Project** | A product or repo I work on: `notifier`, `my-app`. `name` = lowercase slug, usually the repo folder; `displayName` = human name. | A project in the Projects tab; I can mute it. |
-| **Feature** | One workstream inside a project: `mvp`, `login-flow`, `cache-layer`. Has a status: `active` → `done` (merged or shipped) → `archived`. | One chat thread. Every message about that workstream stacks there, newest at the bottom. |
-| *(no feature)* | Project-wide news: deploys, CI, releases, incidents. | The project's own thread. |
-| *(no project)* | Only for things that belong to no repo. | My private General project. |
-
-Pick the feature by **workstream, not by message**: one feature per thing I would track as a ticket or branch. Many notifications per feature is the goal; a new feature per notification is wrong.
-
-### Workflow
-
-1. **First send in a session:** `list_projects`. If the repo's project is missing, `create_project` (`name` = repo slug, `displayName`, one-line `description`).
-2. **Choose the feature:** `list_features` for that project (default: `active`). Reuse the one that matches the current work (match on name and description). If none fits, pass a new short `feature` name in `send_notification` (it is created on first use), or `create_feature` first when a description helps me.
-3. **In T3 Code, your thread is automatic:** the MCP client sends `$T3CODE_THREAD_ID` as a header, so every notification lands in your T3 thread's own conversation (named after the thread) with an **Open in T3** button, whatever `feature` you pass. Pass `t3: { environmentId: <contents of ~/.t3/userdata/environment-id>, threadId: $T3CODE_THREAD_ID }` only if a notification lands outside your thread.
-4. **Keep it:** use the same feature for the whole workstream, across sessions.
-5. **Close it:** when the work is merged or shipped, `update_feature_status` → `done` (after the final "done" notification).
-
-### When: only these
-
-Only the top-level agent I am talking to sends; subagents and delegated tasks report to their parent instead.
-
-| Trigger | `send_notification` |
+| Trigger | Command |
 |---|---|
-| Milestone done: a plan step, verified subagent result, passing component, closing commit or review result (tasks over ~10 min only) | `priority: 2`, `tags: ["milestone"]`, title like `Step 3/5: API wired` |
-| Task I asked for is done and verified | `priority: 3`, `tags: ["done"]` |
-| Blocked on my decision (an `AskUserQuestion` is open) | `priority: 4`, `tags: ["ask"]`, `ask: { question }` (the notification has no reply buttons; I answer in T3) |
-| Failure you cannot fix yourself | `priority: 4`, `tags: ["fail"]` (`priority: 5` only if prod or data is at risk) |
-| Build, deploy or CI run that took 5+ min has ended | `priority: 3` ok / `4` failed, `tags: ["build"]`; project-level (no feature) unless it belongs to one workstream |
+| Task I asked for is done and verified | `agent-notify done "<project>: <outcome>" "<result, my next step>"` |
+| You need my help: blocked on my decision or input | `agent-notify ask "<project>: <question>" "<what you need>"` |
+| Something critical: a failure you cannot fix | `agent-notify fail ...` (`urgent` only if prod or data is at risk) |
 
-No limit per turn: send whenever a status update matters to me (a milestone landed, something broke, you need me, it shipped). The test is "would I want to know this now?", not how many you have sent. Each one carries something measurable: step 3/5, 42 tests pass, p95 480ms to 90ms, PR #12 open, deploy live. No measurable result, no notification.
+Nothing else: no status updates, milestones, progress, build or CI results, or "started" messages. Only the top-level agent I am talking to sends; subagents report to their parent.
 
-**Never for:** plain Q&A, turns under ~2 minutes, raw progress ("50% done", "still working"), something starting, subagent or retry events.
-
-### Content
-
-- `title`: the outcome only (project and feature already show), 32 characters max.
-- `body`: one line, 90 characters max, result first, my next step last.
-- `url`: the PR, CI run or deployed page. It shows as an Open button; tapping the notification opens the thread in the app. The T3 thread link comes from `t3`, not `url`.
-- **Attach proof** with `create_upload` (run its curl, then pass `attachmentId`): a screenshot or screen recording for a visible change, the test report or failing log for a failure, the PDF or image you produced. One file per notification, 95 MB max. Proof beats a sentence.
-- Never put secrets in any field, attachments included.
-- I answer questions in T3 (the Open in T3 button), never in the notification.
-
-```json
-{ "project": "notifier", "feature": "mvp", "title": "MCP sign-in fixed",
-  "body": "OAuth works in real browsers, tests pass. Authenticate in /mcp.",
-  "priority": 3, "tags": ["done"], "url": "<pr-or-thread-url>" }
-```
+- Title: `<project>: <outcome>`, 32 characters max. Body: one line, 90 characters max, result first, my next step last.
+- `--url` for the PR or page to open; `--image` for a screenshot when it proves the result.
+- Never put secrets in a notification; name the env var or file instead.
