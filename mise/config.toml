@@ -1,0 +1,12 @@
+[tools]
+"gem:cocoapods" = "latest"
+"gem:fastlane" = "latest"
+node = "latest"
+"npm:@swmansion/argent" = "latest"
+"npm:agent-browser" = "latest"
+"npm:agent-device" = "latest"
+"npm:eas-cli" = "latest"
+"npm:openlogs" = "latest"
+"npm:portless" = "latest"
+"npm:rn-logs-cli" = "latest"
+ruby = "latest"

@@ -57,6 +57,11 @@ link_file "$DOTFILES_DIR/git/.gitignore_global" "$HOME/.gitignore_global"
 link_file "$DOTFILES_DIR/config/ghostty/config" "$HOME/.config/ghostty/config"
 
 
+# ── mise (Node, Ruby and global CLIs) ────────────────────────────────────
+
+link_file "$DOTFILES_DIR/mise/config.toml" "$HOME/.config/mise/config.toml"
+
+
 # ── Scripts (put on PATH via ~/.local/bin) ───────────────────────────────
 
 link_file "$DOTFILES_DIR/bin/agent-notify" "$HOME/.local/bin/agent-notify"
@@ -91,6 +96,13 @@ if command -v brew &> /dev/null && [ -f "$DOTFILES_DIR/Brewfile" ]; then
     if [[ $REPLY =~ ^[Yy]$ ]]; then
         brew bundle --file="$DOTFILES_DIR/Brewfile"
     fi
+fi
+
+
+# ── Tools from mise/config.toml ──────────────────────────────────────────
+
+if command -v mise &> /dev/null; then
+    mise install
 fi
 
 

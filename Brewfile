@@ -15,14 +15,11 @@ brew "zsh"
 brew "hstr"
 
 # Languages & runtimes
-brew "nvm"
+brew "mise"  # Node, Ruby, CocoaPods, fastlane: see ~/.config/mise/config.toml
 brew "go"
 brew "python@3.12"
-brew "ruby-build"
-brew "rbenv"
 
 # Mobile development
-brew "cocoapods"
 brew "watchman"
 
 # Database

@@ -24,7 +24,7 @@ My macOS dotfiles.
     ├── exports.zsh          # Environment variables & PATH
     ├── keybindings.zsh      # macOS-style key bindings
     ├── plugins.zsh          # Oh-my-zsh plugins
-    └── tools.zsh            # Tool initializations (nvm, rbenv, etc.)
+    └── tools.zsh            # Tool initializations (mise, bun, etc.)
 ```
 
 ## Installation
