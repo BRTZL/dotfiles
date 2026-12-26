@@ -102,10 +102,9 @@ when you are Codex. Never review with your own provider.
   delete or narrow over new helpers or options. Disagree: say why with
   evidence. Nits and out-of-scope: decline in one line. Do not agree just to
   end the loop.
-- **Budget:** 3 rounds; later rounds send the ledger (`fixed:` / `disagree:`
+- **Budget:** 2 rounds; round 2 sends the ledger (`fixed:` / `disagree:`
   / `declined:`) and only changed code. Stop early when a round returns only
-  nits. Extend to 5 only for security, auth, data loss or concurrency with a
-  blocker still open.
+  nits. Review bots on the PR are the extra check and do not count as a round.
 - **Done:** APPROVE on the current diff with no blocker or should open. A
   finding still disputed after two replies, or budget end, is not approval:
   ask the user, showing both sides in 2-3 lines.

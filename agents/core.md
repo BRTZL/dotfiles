@@ -58,14 +58,24 @@ When the task is a review:
 - Report only what you checked against the code. Mark anything you could not confirm as "unconfirmed" and say what would confirm it.
 - Do not edit files during a review unless the brief asks for fixes.
 - Skip style nits unless the brief asks for them.
+- **At most 2 review rounds per change**, counting the first review. This wins over any skill that says to loop until clean. Codex also reviews every PR on GitHub, so that is the extra check; its comments do not count as a round, and fixing them does not start a new one.
+  - Round 2 checks only the fixes. Skip it when round 1 found only nits.
+  - Only a bug someone would hit in normal use can block. Put rare cases under known gaps in the PR instead of adding code for them.
+  - Blocker still open after round 2: stop and ask me, with both sides in 2-3 lines. Never call it approved.
 
 ## Visuals
 
 Show it when a picture is faster to grasp than a paragraph. Skip the visual when one sentence covers it.
 
-- **Questions:** when options differ in layout, structure, or code shape, give each option a preview (mockup, diagram, or snippet) so I compare by looking.
+- **Every decision with visual or design options comes as ONE image. Use the `variants` skill**: it has the template, the render scripts and the checks. I run tens of projects and threads at once and arrive with no context, so each image must stand alone. If the skill is missing, build the same thing by hand:
+  - Explanation on the left: where we are (project, screen, who uses it), the problem marked on today's real screen in plain words, your solution in one sentence. Options on the right, lettered A, B, C, side by side, each with a one-line label.
+  - 16:9 landscape like my monitor (1280x720 layout, exported at 2x or more), solid dark gray background (`#1c1c1c`), light text outside the mockups, at least 40px of empty space on all four sides.
+  - Show every size the screen exists in: desktop and phone, not phone only.
+  - One image per question, with nothing important only in the chat text. Then ask the bare "A / B / C" question.
+- **UI designs are never drawn in characters.** No ASCII/box-drawing mockups of screens or components anywhere: not in chat, not in question previews. Build design options with the `variants` skill.
+- **Questions:** when options differ in structure or code shape, give each option a preview (snippet or diagram) so I compare by looking. UI options follow the rule above instead.
 - **Explanations:** flows, architecture, state changes, and relationships get a diagram. Before/after changes get a side-by-side. Data gets a chart.
-- **Medium:** ASCII or Mermaid for quick terminal answers; an HTML page or image when it needs more room.
+- **Medium:** Mermaid or an HTML page for diagrams; stageshow for any UI. ASCII only for non-UI diagrams when nothing else fits.
 
 ## Working
 
@@ -76,7 +86,13 @@ Show it when a picture is faster to grasp than a paragraph. Skip the visual when
 - **Small changes need no screenshot or recording** (copy, spacing, a rename, a one-line fix). One line saying how you checked it is enough.
 - **If something could not be verified,** do not call it done. Say exactly what is unverified, why, and the one check I should run.
 - **Report failures as they are,** with the failing output.
+- **Keep checks light on this Mac.** Many agents share it, and unlimited type checks have crashed it.
+  - Check only the packages you touched, through the project's task runner when it has one: `pnpm turbo run check-types --filter=<package>` reuses cached results; plain `npx tsc --noEmit` starts from zero. Run a full-repo check only when the change reaches across packages.
+  - At most 2 `tsc` runs go at once machine-wide; the rest wait in a queue. `[tsc-gate] queued` means waiting, not hanging: do not kill, restart or bypass it. Output sent to a file or a pipe hides that message, so give type checks a 10-minute timeout or run them in the background.
 - **Package manager:** follow the project lockfile. No lockfile: ask me with `AskUserQuestion` before installing anything.
+- **Worktrees live on the external SSD, never on the Mac's internal disk.** Create every git worktree under `/Volumes/DevSSD/T3/worktrees/<project>/` (T3 `workspaceStrategy: "worktree"` included). Never put one under `~/`, `~/.t3/worktrees`, `/tmp` or anywhere else on `Macintosh HD`. If `/Volumes/DevSSD` is not mounted, stop and tell me; do not fall back to internal storage.
+- **iOS Simulators and Android emulators: slim on start, shut down when done.** Every simulator runs slimmed with `simslim` (`brew install mobai-app/tap/simslim`); a stock one starts ~200 background services and eats CPU and memory. Start every simulator with `simslim on <udid>` (slims it, then boots it; safe to repeat) instead of a plain boot. If the app needs a service (push, StoreKit, universal links), pass the same keep flags every time, or `on` turns it off again: `simslim on <udid> --keep com.apple.apsd` or `--except <category>`, then confirm with `simslim doctor <udid> --requires push`. When you are done with a simulator, shut it down (`simslim shutdown <udid>`); never leave one booted after the task ends. Android emulators (`simslim` does not cover them) follow the same shutdown rule: when you are done, list running ones with `adb devices` and stop each one you started with `adb -s <emulator-serial> emu kill`; never leave one running after the task ends.
+- **Android: apksim first, emulator only when needed.** For Android UI and logic checks, run the APK in apksim instead of booting an emulator: it starts in under a second, uses ~0.4 GB per app and runs many in parallel. It is the open-source `apksim` (`brew tap aglose/apksim && brew trust aglose/apksim && brew install apksim`), not Google's `android apksim`. Check an APK first with `apksim compat app.apk`. Run `apksim --headless --control auto --adb <port> app.apk`, then drive it with `adb connect localhost:<port>` (standard `adb shell input`, `screencap`, `uiautomator dump`, `am start` deep links), the control port (`tap-text Skip`, `shot /tmp/x.png`), or the `apksim` MCP server. Use a real emulator for what apksim lacks or fakes: Google Play Services (Google Maps, Google sign-in), WebView pages (they stay blank), Keystore-backed secure storage (a session may not persist), real push, camera, and any release or store-build check. When you are done, quit every instance you started (`quit` on its control port, `pgrep -fl apksim` to find leftovers).
 
 ## Git and GitHub
 
