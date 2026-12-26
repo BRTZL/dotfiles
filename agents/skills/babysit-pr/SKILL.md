@@ -1,6 +1,6 @@
 ---
 name: babysit-pr
-description: Monitor a pull request through review and CI. Use when the user asks to monitor, watch, or babysit a PR.
+description: Monitor a pull request through review and CI, and merge it when the user asked for that. Use when the user asks to monitor, watch, or babysit a PR, says "merge it", "merge it when green", "merge when checks pass" or "merge them once reviews are clean", or asks "is it ready to merge?" or "can we merge it?".
 ---
 
 # Babysit PR
@@ -73,6 +73,17 @@ used up, the REST limit is separate and usually still has room. Use
 `gh api repos/<owner>/<repo>/pulls/<n>` to read a PR, and
 `gh api repos/<owner>/<repo>/commits/<sha>/check-runs` for checks.
 
+## What the user asked for
+
+| They say | Do |
+|---|---|
+| "merge it", "merge it when green", "merge once reviews are clean" | That is the merge approval, for the PRs they named or the one this thread owns. Watch, fix, merge, then confirm (see Merging on request). Do not ask again. |
+| "is it ready to merge?", "can we merge it?" | Check the merge gate now and answer yes or no in the first line, with what is missing. Merge only after a yes. |
+| "babysit it", "watch it" | Get it ready and report. Do not merge. |
+
+An approval covers the PR as they knew it. If its scope or risk changed since, for
+example a new migration or a bigger behavior change, say so and ask first.
+
 ## Reviews
 
 Only act on checks and comments newer than the latest push. Verify every bot
@@ -115,3 +126,26 @@ otherwise report that the PR is ready. Right before a merge, run `git fetch` and
 check the PR again. Never merge when it is BEHIND or DIRTY, or when base commits
 that landed after the last green run touch this PR's files. Rebase, push, and
 wait for green again.
+
+## Merging on request
+
+The merge gate, on the latest head:
+
+- Required checks are green. No checks at all is not green: find out why.
+- Every review comment is fixed or answered, and no review asks for changes.
+- Reviews the user or the project requires have finished on this head.
+- The branch is not BEHIND, DIRTY or a draft.
+
+Then:
+
+1. Merge with the method recent merged PRs used. Never use `--admin`, and never
+   skip or weaken a check to get to green. Turn on auto-merge only when the user
+   asked for it.
+2. Confirm GitHub reports it as merged.
+3. If merging deploys somewhere, such as staging, follow that deploy until it
+   finishes and check that it succeeded. If it fails, say so and find the cause.
+   Never start a production deploy unless the user asked for it.
+4. Report in one or two lines: what is merged, where it is live, what to try.
+
+Several PRs: merge one at a time, in dependency order, and check the next one
+again after each merge.

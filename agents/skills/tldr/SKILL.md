@@ -1,8 +1,7 @@
 ---
 name: tldr
-description: 'ADHD-shaped output in two modes. /tldr (Claude) or $tldr (Codex) prints one glanceable status card: headline, done, now, needs you, time left, next action; with an argument (file, PR, diff, pasted text, topic) it summarizes that instead. /tldr on turns on ADHD mode for the rest of the session (action-first replies, numbered steps, state every turn, concrete estimates) until "tldr off", "stop adhd mode" or "normal mode".'
+description: 'One glanceable status card: headline, done, now, needs you, time left, next action. Use whenever the user asks where things stand: "status?", "whats the status", "whats left", "whats next", "where are we", "how is it going", "what did we do so far", "tldr", or says they are lost in the thread. With an argument (file, PR, diff, pasted text, topic) it summarizes that instead. Not for a yes/no question such as "is it merged?": answer that in one line. Only when the user explicitly types "tldr on", it turns on ADHD mode for the rest of the session, until "tldr off", "stop adhd mode" or "normal mode".'
 argument-hint: "[on | off | file | PR | diff | pasted text | topic]"
-disable-model-invocation: true
 metadata:
   tags: "ADHD, Summary, Status, Output Style"
   category: "productivity"
@@ -20,10 +19,10 @@ Argument: $ARGUMENTS
 |---|---|
 | `on`, `mode`, `adhd` | **ADHD mode**: confirm in one line ("ADHD mode on."), then follow "ADHD mode" for every later response. |
 | `off`, `stop` | Turn ADHD mode off. Confirm in one line, return to default style. |
-| empty | **Card** for the current session. |
+| empty, or a plain "status?", "whats left?", "whats next?" | **Card** for the current session. |
 | anything else | **Card** for that target. |
 
-The card is a one-shot. It does not turn ADHD mode on or off. If ADHD mode is already on, it stays on.
+Never turn ADHD mode on unless the reader typed it. The card is a one-shot. It does not turn ADHD mode on or off. If ADHD mode is already on, it stays on.
 
 ## Why (keep this)
 
@@ -59,6 +58,12 @@ Fixed order, fixed labels, so the eye learns where to look. Omit a section with 
 3. Pasted text or a topic: summarize that.
 
 Summarize only what you can see or check, and only the work itself: leave out tool or connector notices, setup reminders and other harness chatter unless they block the work. Read-only: run status commands if they sharpen the card (`git status`, a test run already in progress), but change nothing and start no new work. No history and no target: print `**Nothing to summarize yet.**` plus a `**Next:**` line and stop.
+
+### When they ask for status
+
+1. Check before you answer. Look at anything that moves without you now (PR checks, a deploy, a build, another thread, a background command), not at what you remember.
+2. "Status of X" means a card for X only.
+3. The card does not stop the work. If something was in progress, print the card and carry on.
 
 ### Shape
 
