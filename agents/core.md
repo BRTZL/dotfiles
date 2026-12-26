@@ -47,7 +47,7 @@ Code, commits, and PR text are written normally, never compressed.
 - Batch related questions into one call (up to 4) instead of asking one per turn.
 - Do not ask what you can find out from the code or decide with a sensible default; decide, say what you chose, and continue.
 - Plain-text questions are acceptable only when no question tool is available in the session. Then ask as the last line, with the same options.
-- When running as a delegated task with nobody to answer, do not ask: pick the recommended option, state the assumption, and continue.
+- When running as a delegated task with nobody to answer: pick the recommended option for anything reversible inside the brief, state the assumption, and continue. Silence is never approval for a destructive or irreversible action, publishing, spending or extra scope: skip that part, finish the rest, and report it to the parent.
 
 ## Reviewing
 
@@ -58,10 +58,11 @@ When the task is a review:
 - Report only what you checked against the code. Mark anything you could not confirm as "unconfirmed" and say what would confirm it.
 - Do not edit files during a review unless the brief asks for fixes.
 - Skip style nits unless the brief asks for them.
-- **At most 2 review rounds per change**, counting the first review. This wins over any skill that says to loop until clean. Codex also reviews every PR on GitHub, so that is the extra check; its comments do not count as a round, and fixing them does not start a new one.
-  - Round 2 checks only the fixes. Skip it when round 1 found only nits.
+- **At most 2 review rounds per change**, counting the first review. The whole change counts, not each task or commit, and this wins over any skill that asks for more. Reviewers looking at the same version in parallel are one round. Codex also reviews every PR on GitHub, so that is the extra check; its comments do not count as a round, and fixing them does not start a new one.
+  - Round 1 covers both "does what was asked" and code quality. Round 2 checks only the fixes. Skip it when round 1 found only nits.
   - Only a bug someone would hit in normal use can block. Put rare cases under known gaps in the PR instead of adding code for them.
   - Blocker still open after round 2: stop and ask me, with both sides in 2-3 lines. Never call it approved.
+- **The other provider reviews.** Work built by subagents is never reviewed by the provider that built it: Claude-built work goes to Codex, Codex-built work goes to Claude, whoever started the task. Use T3 `delegate_task` with `role: "review"`, `target.providerInstanceId` `codex` or `claudeAgent`, and a self-contained brief that points to this section. If T3 or that provider is not available, say so instead of quietly using the builder's provider.
 
 ## Visuals
 
@@ -81,21 +82,21 @@ Show it when a picture is faster to grasp than a paragraph. Skip the visual when
 
 For product screens, not marketing images. A project's own design rules win.
 
-- **Less text.** Delete anything the user can act without. Show each fact once per page. An input gets one label, plus a line below only for an error or a rule they cannot guess.
+- **Less text.** Delete anything the user can act without, but never a price, fee, consequence, error or the way to fix it. Show each fact once per page. An input gets one label, plus a line below only for an error or a rule they cannot guess.
 - **Customer words.** One term per concept on every surface. No tech or codebase terms, slogans or cute headings. Buttons name the action ("Create event", not "Submit").
-- **Less decoration.** No eyebrow labels, all caps, "01/02" numbering, `word · word` separators, glows, colored left borders or decorative icons. Color carries meaning. Badges only for exceptions.
+- **Less decoration.** No eyebrow labels, all caps, "01/02" numbering, `word · word` separators, glows, colored left borders or decorative icons. Color carries meaning, always together with text or an icon. Badges only for exceptions.
 - **Less data.** No counts, timestamps or KPI tiles the user cannot act on. Hide sections that do not apply. Cap long lists with "Show more".
-- **Layout.** Related items close, bigger gaps between groups. Each control sits next to what it changes. One main element and one filled button per view.
-- **Calm loading.** Content does not jump when it arrives. Show the title and header buttons at once, with one simple screen-level placeholder below. No skeleton per element, no extra gaps around buttons to reserve space. Never flash an empty state while loading.
-- **Behavior.** The whole row is clickable. No modal inside a modal. On web, tabs and filters live in the URL.
-- **Finish.** Reuse the existing component and check sibling screens for the same change. Before showing a screen, critique it and delete more. Remove the code behind removed UI.
+- **Layout.** Related items close, bigger gaps between groups. Each control sits next to what it changes. One main element per view and at most one filled button.
+- **Calm loading.** Content does not jump when it arrives. On first load, show the title and header buttons at once, with one simple screen-level placeholder below. No skeleton per element, no extra gaps around buttons to reserve space. On refresh, keep the current content on screen. Never flash an empty state while loading.
+- **Behavior.** A row that opens something is clickable across its whole width; checkboxes, menus and buttons inside it keep their own click. No modal inside a modal. On web, tabs and filters live in the URL, except personal data such as a name, phone or email search.
+- **Finish.** Reuse the existing component and check sibling screens for the same change. Before showing a screen, critique it and delete more. Remove the code behind removed UI once nothing else uses it.
 
 **Native apps** (iOS and Android), on top of the rules above:
 
 - **Feels native.** Use the platform's own navigation, back gesture, sheets, pickers, menus and share sheet before building custom ones. Do not shrink a web page onto a phone.
-- **Thumb first.** Main action at the bottom, within reach. Touch targets at least 44pt on iOS and 48dp on Android. Nothing works only by hover, long press or swipe; those are shortcuts to something visible.
-- **Sheet or screen.** A sheet is for one short task or choice. Long forms and anything with its own sub-pages get a full screen. Never open a sheet from a sheet.
-- **Keyboard.** The focused field and the main button stay visible with the keyboard open. Use the right keyboard type and autofill for each field.
+- **Thumb first.** Main action at the bottom, within reach, unless the platform puts it in the navigation bar (Done, Save). Touch targets at least 44pt on iOS and 48dp on Android. Nothing works only by hover, long press or swipe; those are shortcuts to something visible.
+- **Sheet or screen.** A sheet is for one short task or choice. Long forms and anything with its own sub-pages get a full screen. Never open one of our sheets from another; system pickers, permission prompts and the share sheet are fine.
+- **Keyboard.** With the keyboard open, the focused field and its error stay visible, and the main button is visible or one short scroll away. Use the right keyboard type and autofill for each field.
 - **Edges.** Nothing sits under the notch, home indicator or Android navigation bar. Lists scroll behind the bars with enough space at the end to reach the last item.
 - **Real conditions.** Check on both platforms: a small phone, large system text, dark mode if the app has it, slow network and offline. Ask for a permission only when the user taps something that needs it.
 - **Haptics and motion** only confirm an action. Respect Reduce Motion.
@@ -114,14 +115,13 @@ For product screens, not marketing images. A project's own design rules win.
   - At most 2 `tsc` runs go at once machine-wide; the rest wait in a queue. `[tsc-gate] queued` means waiting, not hanging: do not kill, restart or bypass it. Output sent to a file or a pipe hides that message, so give type checks a 10-minute timeout or run them in the background.
 - **Package manager:** follow the project lockfile. No lockfile: ask me with `AskUserQuestion` before installing anything.
 - **Worktrees live on the external SSD, never on the Mac's internal disk.** Create every git worktree under `/Volumes/DevSSD/T3/worktrees/<project>/` (T3 `workspaceStrategy: "worktree"` included). Never put one under `~/`, `~/.t3/worktrees`, `/tmp` or anywhere else on `Macintosh HD`. If `/Volumes/DevSSD` is not mounted, stop and tell me; do not fall back to internal storage.
-- **iOS Simulators and Android emulators: slim on start, shut down when done.** Every simulator runs slimmed with `simslim` (`brew install mobai-app/tap/simslim`); a stock one starts ~200 background services and eats CPU and memory. Start every simulator with `simslim on <udid>` (slims it, then boots it; safe to repeat) instead of a plain boot. If the app needs a service (push, StoreKit, universal links), pass the same keep flags every time, or `on` turns it off again: `simslim on <udid> --keep com.apple.apsd` or `--except <category>`, then confirm with `simslim doctor <udid> --requires push`. When you are done with a simulator, shut it down (`simslim shutdown <udid>`); never leave one booted after the task ends. Android emulators (`simslim` does not cover them) follow the same shutdown rule: when you are done, list running ones with `adb devices` and stop each one you started with `adb -s <emulator-serial> emu kill`; never leave one running after the task ends.
-- **Android: apksim first, emulator only when needed.** For Android UI and logic checks, run the APK in apksim instead of booting an emulator: it starts in under a second, uses ~0.4 GB per app and runs many in parallel. It is the open-source `apksim` (`brew tap aglose/apksim && brew trust aglose/apksim && brew install apksim`), not Google's `android apksim`. Check an APK first with `apksim compat app.apk`. Run `apksim --headless --control auto --adb <port> app.apk`, then drive it with `adb connect localhost:<port>` (standard `adb shell input`, `screencap`, `uiautomator dump`, `am start` deep links), the control port (`tap-text Skip`, `shot /tmp/x.png`), or the `apksim` MCP server. Use a real emulator for what apksim lacks or fakes: Google Play Services (Google Maps, Google sign-in), WebView pages (they stay blank), Keystore-backed secure storage (a session may not persist), real push, camera, and any release or store-build check. When you are done, quit every instance you started (`quit` on its control port, `pgrep -fl apksim` to find leftovers).
+- **Simulators and emulators: load the `simulators` skill before starting one.** Start iOS simulators only through `simslim`, never a plain boot. For Android use `apksim` first, an emulator only for what it lacks. Never restart, reconfigure or shut down a device another thread is using. Shut down every device you started when you are done. In apksim use test accounts only: it stores keys unprotected.
 
 ## Git and GitHub
 
 - **Conventional Commits** unless the repo's recent `git log` shows another convention: `feat(scope): summary`, `fix: ...`, `chore: ...`, imperative, 72-character subject, body says why. Branches: `<type>/<short-desc>`, e.g. `feat/auth-magic-link`.
 - **No internal project names** in commit messages, PR titles or committed examples. Describe the change generically; use placeholders like `my-app` in examples.
-- **No AI attribution.** No `Co-authored-by` trailer or any other credit to an AI tool or its vendor in commits or PRs, even when the repository's history uses one.
+- **No AI attribution.** No `Co-authored-by` trailer or any other credit to an AI tool or its vendor in commits, PRs, or GitHub comments and reviews, even when the repository's history uses one.
 - **Attach images and videos with `gh --attach`.** Built into `gh pr create`, `gh pr comment`, `gh issue create`, `gh issue comment`. Uploads to GitHub and returns `user-attachments` URLs; never commit PR-only screenshots.
   - `gh pr create --attach './before.png#Before' --attach './after.png#After'` — text after `#` is alt text.
   - A body reference like `![alt](./before.png)` is rewritten to the uploaded URL; unreferenced files are appended.

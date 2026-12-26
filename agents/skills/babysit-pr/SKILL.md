@@ -86,7 +86,8 @@ example a new migration or a bigger behavior change, say so and ask first.
 
 ## Reviews
 
-Only act on checks and comments newer than the latest push. Verify every bot
+Judge checks on the latest push only. Comments are different: go through every
+unresolved review thread, whatever its age, against the current code. Verify every bot
 finding against the source before changing code. Fix real findings and CI
 failures, distinguish repository failures from infrastructure flakes, and reply
 with a written reason when dismissing false positives.

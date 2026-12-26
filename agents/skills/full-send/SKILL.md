@@ -81,15 +81,15 @@ Ask the user.
 
 ## Review
 
-The reviewer is always the other provider: Codex when you are Claude, Claude
-when you are Codex. Never review with your own provider.
+The reviewer is never the provider that built the change: Codex reviews what
+Claude built, Claude reviews what Codex built.
 
 - **Start it:** in T3 Code, call `orchestrator_capabilities`, then
   `delegate_task` with `role: "review"`, the other provider's latest flagship
   model at high effort, and a new `clientRequestId` each round. Wait for the
   notice; do not poll and do not use `t3_thread_send`. Outside T3, use a
   native subagent on the other provider. If no route reaches it, report the
-  blocker; do not substitute your own provider.
+  blocker; do not substitute the builder's provider.
 - **Brief (the child has no history):** "Review only. Do not edit, commit,
   push, comment, or start subagents." Then repo path, base sha
   (`git merge-base HEAD origin/<default>`), intent and out-of-scope in 1-2
@@ -108,8 +108,8 @@ when you are Codex. Never review with your own provider.
 - **Done:** APPROVE on the current diff with no blocker or should open. A
   finding still disputed after two replies, or budget end, is not approval:
   ask the user, showing both sides in 2-3 lines.
-- Add one line to the PR description: `Reviewed by <model>: <N> rounds,
-  approved`.
+- Put the review result (reviewer, rounds, verdict) in your final report only,
+  never in the PR.
 
 ## Merge gate
 
