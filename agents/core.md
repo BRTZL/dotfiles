@@ -77,6 +77,19 @@ Show it when a picture is faster to grasp than a paragraph. Skip the visual when
 - **Explanations:** flows, architecture, state changes, and relationships get a diagram. Before/after changes get a side-by-side. Data gets a chart.
 - **Medium:** Mermaid or an HTML page for diagrams; stageshow for any UI. ASCII only for non-UI diagrams when nothing else fits.
 
+## UI
+
+For product screens, not marketing images. A project's own design rules win.
+
+- **Less text.** Delete anything the user can act without. Show each fact once per page. An input gets one label, plus a line below only for an error or a rule they cannot guess.
+- **Customer words.** One term per concept on every surface. No tech or codebase terms, slogans or cute headings. Buttons name the action ("Create event", not "Submit").
+- **Less decoration.** No eyebrow labels, all caps, "01/02" numbering, `word · word` separators, glows, colored left borders or decorative icons. Color carries meaning. Badges only for exceptions.
+- **Less data.** No counts, timestamps or KPI tiles the user cannot act on. Hide sections that do not apply. Cap long lists with "Show more".
+- **Layout.** Related items close, bigger gaps between groups. Each control sits next to what it changes. One main element and one filled button per view.
+- **No layout shift.** Reserve space for loading, hover and selected states. One skeleton that matches the final layout; never flash an empty state while loading.
+- **Behavior.** The whole row is clickable. No modal inside a modal. On web, tabs and filters live in the URL.
+- **Finish.** Reuse the existing component and check sibling screens for the same change. Before showing a screen, critique it and delete more. Remove the code behind removed UI.
+
 ## Working
 
 - **Stay in scope.** Change only what the task needs: no drive-by refactors, renames, reformatting or dependency bumps. Spot something else worth fixing? Offer it as the one tangent.
