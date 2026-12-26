@@ -86,9 +86,19 @@ For product screens, not marketing images. A project's own design rules win.
 - **Less decoration.** No eyebrow labels, all caps, "01/02" numbering, `word · word` separators, glows, colored left borders or decorative icons. Color carries meaning. Badges only for exceptions.
 - **Less data.** No counts, timestamps or KPI tiles the user cannot act on. Hide sections that do not apply. Cap long lists with "Show more".
 - **Layout.** Related items close, bigger gaps between groups. Each control sits next to what it changes. One main element and one filled button per view.
-- **No layout shift.** Reserve space for loading, hover and selected states. One skeleton that matches the final layout; never flash an empty state while loading.
+- **Calm loading.** Content does not jump when it arrives. Show the title and header buttons at once, with one simple screen-level placeholder below. No skeleton per element, no extra gaps around buttons to reserve space. Never flash an empty state while loading.
 - **Behavior.** The whole row is clickable. No modal inside a modal. On web, tabs and filters live in the URL.
 - **Finish.** Reuse the existing component and check sibling screens for the same change. Before showing a screen, critique it and delete more. Remove the code behind removed UI.
+
+**Native apps** (iOS and Android), on top of the rules above:
+
+- **Feels native.** Use the platform's own navigation, back gesture, sheets, pickers, menus and share sheet before building custom ones. Do not shrink a web page onto a phone.
+- **Thumb first.** Main action at the bottom, within reach. Touch targets at least 44pt on iOS and 48dp on Android. Nothing works only by hover, long press or swipe; those are shortcuts to something visible.
+- **Sheet or screen.** A sheet is for one short task or choice. Long forms and anything with its own sub-pages get a full screen. Never open a sheet from a sheet.
+- **Keyboard.** The focused field and the main button stay visible with the keyboard open. Use the right keyboard type and autofill for each field.
+- **Edges.** Nothing sits under the notch, home indicator or Android navigation bar. Lists scroll behind the bars with enough space at the end to reach the last item.
+- **Real conditions.** Check on both platforms: a small phone, large system text, dark mode if the app has it, slow network and offline. Ask for a permission only when the user taps something that needs it.
+- **Haptics and motion** only confirm an action. Respect Reduce Motion.
 
 ## Working
 
