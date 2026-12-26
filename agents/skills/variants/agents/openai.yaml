@@ -1,0 +1,4 @@
+interface:
+  display_name: "Variants"
+  short_description: "Prototype 2-4 designs, show them in one image, build the pick"
+  default_prompt: "Use $variants to show me a few designs for this in one image so I can pick one."

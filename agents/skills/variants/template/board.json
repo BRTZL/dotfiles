@@ -1,0 +1,18 @@
+{
+  "where": ["My app", "Settings", "Notifications"],
+  "who": "Where people choose what reaches them.",
+  "problem": {
+    "img": "now.png",
+    "marks": [
+      { "box": [4, 25, 92, 16.5], "says": "Every row looks the same.", "more": "The urgent one hides in the middle." },
+      { "box": [4, 58.5, 92, 16.5], "says": "Nothing says how it arrives.", "more": "Email or phone? You have to open it." }
+    ]
+  },
+  "solution": "Say what arrives and how, without opening anything.",
+  "note": "computer and phone",
+  "options": [
+    { "name": "List", "line": "One row per thing.", "imgs": ["a-web.png", "a.png"] },
+    { "name": "Tiles", "line": "Four big buttons.", "imgs": ["b-web.png", "b.png"] },
+    { "name": "Sentences", "line": "Tap a word to change it.", "imgs": ["c-web.png", "c.png"] }
+  ]
+}
